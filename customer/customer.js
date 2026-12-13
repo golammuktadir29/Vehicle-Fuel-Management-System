@@ -1,5 +1,5 @@
 /* Page Navigation */
-
+console.log("Js");
 const navButtons = document.querySelectorAll(".nav-link");
 const pages = document.querySelectorAll(".page");
 

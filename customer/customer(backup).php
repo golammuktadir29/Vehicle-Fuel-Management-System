@@ -1,3 +1,81 @@
+ <?php 
+session_start();
+// echo "Test";
+
+
+if(!isset($_SESSION["email"])){
+  header("Location: ../login/login.php");
+}
+include("../db.php");
+$fueltype="";
+$date="";
+$time=""; 
+$quantity=""; 
+$station="";
+$email="";
+$ticketReservationmessage="";
+$currentPassword= "";
+$newPassword= "";
+$confirmPassword= "";
+
+$fueltypeError="";
+$dateError="";
+$timeError=""; 
+$quantityError=""; 
+$stationError="";
+$currentPasswordError= "";
+$newPasswordError= "";
+$confirmPasswordError= "";
+
+
+
+
+if($_SERVER["REQUEST_METHOD"]=="POST"){
+  $email=$_SESSION["email"];
+  $fueltype=$_POST["fuelType"];
+  $date=$_POST["reservationDate"];
+  $time=$_POST["timeSlot"];; 
+  $quantity=$_POST["quantity"];; 
+  $station=$_POST["pumpStation"];;
+
+  if(empty($fueltype)){$fueltypeError= "Enter fuel type";}
+  if(empty($date)){$dateError= "Enter Date";}
+  if(empty($time)){$timeError="Enter Time";}
+  if(empty($quantity)){$quantityError="Enter Quantity";}
+  if(empty($station)){$stationError="Enter Station";}
+  if($fueltypeError=="" && $dateError== ""&& $quantityError== "" && $timeError =="" && $stationError=="" ){
+    
+   $sql="INSERT INTO ticket(email,fueltype,quantity,station,tdate,ttime)
+    VALUES('$email','$fueltype','$quantity','$station','$date','$time')";
+   
+    if(mysqli_query($conn,$sql)){
+      
+      $ticketReservationmessage= "Ticket Created ";
+    }else{
+     $ticketReservationmessage= "Internal Server Error";
+    }
+
+    
+  }else{
+    $ticketReservationmessage= "Fill fields and try again";
+  }
+
+
+  
+
+
+}
+
+
+
+?>
+
+
+
+
+
+
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -24,55 +102,61 @@
         <button class="nav-link" data-page="emergency">Emergency Ticket</button>
       </div>
 
-      <button id="logoutBtn" class="logout">Logout</button>
+      <a href="../logout.php"><button id="logoutBtn" class="logout">Logout</button></a>
     </div>
 
     <div class="main-content">
-      <!-- Reserve Fuel -->
+     
 
       <section id="reserve" class="page active-page">
         <h2>Reserve Fuel</h2>
 
-        <form id="reservationForm">
+        <form id="reservationForm" method="post">
           <label for="fuelType">Fuel Type</label>
-          <select id="fuelType" required>
+          <select id="fuelType" name="fuelType" required >
             <option value="">Select Fuel</option>
             <option>Petrol</option>
             <option>Octane</option>
             <option>Diesel</option>
             <option>CNG</option>
           </select>
+          <p style="color: red; font-size: 15px; margin-top: 0px; margin-bottom: 0px;"><?php echo $fueltypeError; ?></p>
 
           <label for="quantity">Quantity (Liters)</label>
           <input
             type="number"
             id="quantity"
+            name="quantity"
             min="1"
             placeholder="Example: 20"
             required
           />
+          <p style="color: red; font-size: 15px; margin-top: 0px; margin-bottom: 0px;"><?php echo $quantityError; ?></p>
 
           <label for="pumpStation">Pump Station</label>
-          <select id="pumpStation" required>
+          <select id="pumpStation"  name="pumpStation"required>
             <option value="">Select Fuel Pump</option>
             <option>ABC Fuel Station</option>
             <option>City Fuel Pump</option>
             <option>Green Road Fuel Station</option>
           </select>
+          <p style="color: red; font-size: 15px; margin-top: 0px; margin-bottom: 0px;"><?php echo $stationError; ?></p>
 
           <label for="reservationDate">Date</label>
-          <input type="date" id="reservationDate" required />
+          <input type="date" id="reservationDate" name="reservationDate" required />
+          <p style="color: red; font-size: 15px; margin-top: 0px; margin-bottom: 0px;"><?php echo $dateError; ?></p>
 
           <label for="timeSlot">Time Slot</label>
-          <input type="time" id="timeSlot" required />
+          <input type="time" id="timeSlot" name="timeSlot" required />
+          <p style="color: red; font-size: 15px; margin-top: 0px; margin-bottom: 0px;"><?php echo $timeError; ?></p>
 
           <button type="submit">Reserve Slot</button>
 
-          <p id="reservationMessage"></p>
+          <p id="reservationMessage"><p style="color: red; font-size: 15px; margin-top: 0px; margin-bottom: 0px;"><?php echo $ticketReservationmessage; ?></p></p>
         </form>
       </section>
 
-      <!-- Reservation History -->
+     
 
       <section id="history" class="page">
         <h2>Reservation History</h2>
@@ -82,14 +166,14 @@
         </div>
       </section>
 
-      <!-- Settings -->
+     
 
       <section id="settings" class="page">
         <h2>Settings</h2>
 
         <h3>Update Password</h3>
 
-        <form id="passwordForm">
+        <form id="passwordForm" action="POST">
           <label for="currentPassword">Current Password</label>
           <input type="password" id="currentPassword" required />
 
@@ -105,7 +189,7 @@
         </form>
       </section>
 
-      <!-- Complain Box -->
+     
 
       <section id="complaints" class="page">
         <h2>Complain Box</h2>
@@ -135,7 +219,6 @@
         </form>
       </section>
 
-      <!-- Emergency Ticket -->
 
       <section id="emergency" class="page">
         <h2>Emergency Ticket</h2>
@@ -188,4 +271,4 @@
 
     <script src="customer.js"></script>
   </body>
-</html>
+</html> 

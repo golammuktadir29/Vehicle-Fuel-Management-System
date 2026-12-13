@@ -47,8 +47,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (password_verify($password, $row["pass"])) {
 
                 $_SESSION["email"] = $row["email"];
-                 echo "Password matched. Login successful.";
-                header("Location: ../customer/customer.html");
+                echo "Password matched. Login successful.";
+                header("Location: ../customer/customer.php");
                 exit;
 
             } else {
@@ -124,7 +124,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
           <button type="submit">Login</button>
 
-          <p id="loginMessage"></p>
+          <p id="loginMessage"><?php echo $error ?></p>
         </form>
 
       </div>
