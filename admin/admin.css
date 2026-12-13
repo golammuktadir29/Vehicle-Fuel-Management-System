@@ -18,13 +18,7 @@ header h1 {
   margin: 9px 0;
 }
 
-.user-actions {
-  float: right;
-  margin-top: 14px;
-}
-
-/* sidebar */
-.sidebar {
+#adminSidebar {
   float: left;
   width: 228px;
   min-height: 640px;
@@ -33,19 +27,7 @@ header h1 {
   background: #e9dfd1;
 }
 
-.brand {
-  text-align: center;
-  border-bottom: 1px solid #cdbda8;
-  padding-bottom: 14px;
-}
-
-.brand h2 {
-  color: #624833;
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.navigation button {
+#adminNavigation button {
   display: block;
   width: 100%;
   margin: 6px 0;
@@ -59,13 +41,12 @@ header h1 {
   font-size: 14px;
 }
 
-.navigation button:hover,
-.navigation button.active {
+#adminNavigation button:hover{
   background: #d5c2aa;
   color: #493322;
 }
 
-.logout {
+#logoutBtn {
   width: 100%;
   margin-top: 22px;
   padding: 9px;
@@ -75,16 +56,21 @@ header h1 {
   border-radius: 2px;
   cursor: pointer;
 }
-.logout:hover {
+
+
+#logoutBtn:hover {
   background: #8a3634;
 }
 
-/* main */
 .main-content {
   margin-left: 228px;
 }
 
-.page {
+#dashboard,
+#add-manager,
+#complaints,
+#fuel-types,
+#transaction-monitor {
   display: none;
   height: 630px;
   padding: 5px 25px;
@@ -92,7 +78,12 @@ header h1 {
   border: 1px solid #e2d8ca;
   border-radius: 3px;
 }
-.page.active-page {
+
+#dashboard:not([hidden]),
+#add-manager:not([hidden]),
+#complaints:not([hidden]),
+#fuel-types:not([hidden]),
+#transaction-monitor:not([hidden]) {
   display: block;
 }
 
@@ -117,9 +108,7 @@ label {
   color: #51483f;
 }
 
-input,
-select,
-textarea {
+input {
   width: 100%;
   padding: 9px 10px;
   margin-bottom: 10px;
@@ -129,17 +118,6 @@ textarea {
   font-family: Arial, sans-serif;
   background: #fffdf8;
   color: #39332e;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  outline: none;
-  border-color: #8f7050;
-}
-
-textarea {
-  resize: vertical;
 }
 
 button[type="submit"] {
@@ -154,25 +132,7 @@ button[type="submit"]:hover {
   background: #5b422f;
 }
 
-button[type="button"] {
-  background: #76583e;
-  color: #fff;
-  border: 0;
-  padding: 9px 16px;
-  margin-right: 8px;
-  cursor: pointer;
-  border-radius: 2px;
-}
-button[type="button"]:hover {
-  background: #5b422f;
-}
-
-/* cards */
-.admin-card,
-.user-card,
-.fuel-card,
-.transaction-card,
-.station-card {
+#fuelTypesList p {
   margin: 14px 0;
   padding: 14px 16px;
   background: #f8f4ed;
@@ -181,16 +141,6 @@ button[type="button"]:hover {
   border-radius: 2px;
 }
 
-.admin-card h3,
-.user-card h3,
-.fuel-card h3,
-.transaction-card h3,
-.station-card h3 {
-  color: #604630;
-  margin-top: 0;
-}
-
-/* counter */
 .ticket-counter {
   width: 216px;
   padding: 11px;
@@ -208,27 +158,12 @@ button[type="button"]:hover {
   margin: 4px 0;
 }
 
-/* status messages */
-#userMessage,
-#fuelMessage,
-#transactionMessage,
-#stationMessage,
-#reportMessage,
-#passwordMessage {
+#addManagerMessage {
   color: #47734b;
   font-size: 13.5px;
 }
 
-.empty-message {
+#transaction-monitor p {
   color: #766b60;
 }
 
-footer {
-  clear: both;
-  padding: 16px;
-  background: #faf7f1;
-  border-top: 1px solid #d8cbbb;
-  text-align: center;
-  color: #766b60;
-  font-size: 12.5px;
-}
