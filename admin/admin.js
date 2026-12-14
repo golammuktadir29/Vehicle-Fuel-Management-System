@@ -1,89 +1,37 @@
+/* Page Navigation */
+
 const dashboardButton = document.getElementById("dashboardButton");
 const addManagerButton = document.getElementById("addManagerButton");
 const fuelTypesButton = document.getElementById("fuelTypesButton");
 const transactionMonitorButton = document.getElementById("transactionMonitorButton");
 const complaintsButton = document.getElementById("complaintsButton");
-const logoutButton = document.getElementById("logoutBtn");
 
-dashboardButton.onclick = function () {
-  document.getElementById("dashboard").hidden = false;
+function showAdminSection(sectionId) {
+  document.getElementById("dashboard").hidden = true;
   document.getElementById("add-manager").hidden = true;
   document.getElementById("complaints").hidden = true;
   document.getElementById("fuel-types").hidden = true;
   document.getElementById("transaction-monitor").hidden = true;
+
+  document.getElementById(sectionId).hidden = false;
+}
+
+dashboardButton.onclick = function () {
+  showAdminSection("dashboard");
 };
 
 addManagerButton.onclick = function () {
-  document.getElementById("dashboard").hidden = true;
-  document.getElementById("add-manager").hidden = false;
-  document.getElementById("complaints").hidden = true;
-  document.getElementById("fuel-types").hidden = true;
-  document.getElementById("transaction-monitor").hidden = true;
+  showAdminSection("add-manager");
 };
-
 
 complaintsButton.onclick = function () {
-  document.getElementById("dashboard").hidden = true;
-  document.getElementById("add-manager").hidden = true;
-  document.getElementById("complaints").hidden = false;
-  document.getElementById("fuel-types").hidden = true;
-  document.getElementById("transaction-monitor").hidden = true;
-
+  showAdminSection("complaints");
 };
 
-
 fuelTypesButton.onclick = function () {
-  document.getElementById("dashboard").hidden = true;
-  document.getElementById("add-manager").hidden = true;
-  document.getElementById("complaints").hidden = true;
-  document.getElementById("fuel-types").hidden = false;
-  document.getElementById("transaction-monitor").hidden = true;
+  showAdminSection("fuel-types");
 };
 
 transactionMonitorButton.onclick = function () {
-  document.getElementById("dashboard").hidden = true;
-  document.getElementById("add-manager").hidden = true;
-  document.getElementById("complaints").hidden = true;
-  document.getElementById("fuel-types").hidden = true;
-  document.getElementById("transaction-monitor").hidden = false;
+  showAdminSection("transaction-monitor");
 };
-
-logoutButton.onclick = function () {
-  if (confirm("Are you sure to logout?")) {
-    alert("Logout successfully");
-  }
-};
-
-function showDashboard() {
-  document.getElementById("totalUsers").textContent = "0";
-  document.getElementById("totalTransactions").textContent = "0";
-}
-
-const addManagerForm = document.getElementById("addManagerForm");
-const addManagerMessage = document.getElementById("addManagerMessage");
-
-addManagerForm.addEventListener("submit", function (event) {
-  event.preventDefault();
-
-  addManagerMessage.textContent = "Manager added successfully.";
-  addManagerForm.reset();
-});
-
-
-const fuelTypeForm = document.getElementById("fuelTypeForm");
-
-fuelTypeForm.addEventListener("submit", function (event) {
-  event.preventDefault();
-
-  const item = document.createElement("p");
-  item.textContent =
-    document.getElementById("fuelName").value.trim() +
-    " - " +
-    document.getElementById("fuelPrice").value +
-    " per liter";
-
-  document.getElementById("fuelTypesList").appendChild(item);
-  fuelTypeForm.reset();
-});
-
-showDashboard();
