@@ -19,10 +19,11 @@ class AdminController
         $this->managerModel = new ManagerModel($conn);
         $this->fuelStockModel = new FuelStockModel($conn);
         $this->ticketModel = new TicketModel($conn);
-        $this->complaintMode index.php?page=login");
-            exit;
-        }
-
+        $this->complaintModel = new ComplaintModel($conn);
+            
+    }
+    public function index(){
+        
         if ($_SESSION["page"] !== "admin") {
             header("Location: index.php?page=" . $_SESSION["page"]);
             exit;
@@ -125,3 +126,5 @@ class AdminController
         require __DIR__ . "/../views/admin.php";
     }
 }
+
+
