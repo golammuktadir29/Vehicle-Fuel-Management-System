@@ -7,8 +7,17 @@ require_once __DIR__ . "/controllers/CustomerController.php";
 require_once __DIR__ . "/controllers/AdminController.php";
 require_once __DIR__ . "/controllers/StationManagerController.php";
 
-$defaultPage = isset($_SESSION["email"]) ? "customer" : "login";
-$page = $_GET["page"] ?? $defaultPage;
+if (isset($_SESSION["page"])) {
+    $defaultPage = $_SESSION["page"];
+} else {
+    $defaultPage = "login";
+}
+
+if (isset($_GET["page"])) {
+    $page = $_GET["page"];
+} else {
+    $page = $defaultPage;
+}
 
 switch ($page) {
     case "login":

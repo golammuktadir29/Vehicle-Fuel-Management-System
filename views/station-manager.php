@@ -2,15 +2,11 @@
 <html>
   <head>
     <title>Pump Station Manager Panel</title>
-    <script src="public/js/station-manager.js" defer></script>
     <link rel="stylesheet" href="public/css/station-manager.css" />
   </head>
-  <body>
+  <body data-active-page="<?php echo htmlspecialchars($activePage); ?>">
     <header>
       <h1>Pump Station Manager Panel</h1>
-      <div class="user-actions">
-        <span><?php echo htmlspecialchars($cookieEmail); ?></span>
-      </div>
     </header>
 
     <div class="sidebar">
@@ -21,6 +17,7 @@
         <button class="nav-link" data-page="update-prices">Update Prices</button>
         <button class="nav-link" data-page="inventory">Inventory</button>
         <button class="nav-link" data-page="reports">Reports</button>
+        <button class="nav-link" data-page="emergency">Emergency Tickets</button>
         <button class="nav-link" data-page="settings">Settings</button>
       </div>
 
@@ -30,7 +27,6 @@
     </div>
 
     <div class="main-content">
-      <!-- Dashboard -->
       <section id="dashboard" class="page active-page">
         <h2>Dashboard</h2>
 
@@ -55,7 +51,6 @@
         </p>
       </section>
 
-      <!-- Fuel Stock -->
       <section id="fuel-stock" class="page">
         <h2>Manage Fuel Stock</h2>
 
@@ -65,10 +60,9 @@
           <label for="stockFuelType">Fuel Type</label>
           <select id="stockFuelType" name="stockFuelType" required>
             <option value="">Select Fuel Type</option>
-            <option>Petrol</option>
-            <option>Octane</option>
-            <option>Diesel</option>
-            <option>CNG</option>
+            <?php foreach ($stockRows as $row): ?>
+              <option><?php echo htmlspecialchars($row["fueltype"]); ?></option>
+            <?php endforeach; ?>
           </select>
           <p style="color:red;"><?php echo htmlspecialchars($stockFuelTypeError); ?></p>
 
@@ -104,7 +98,6 @@
         </div>
       </section>
 
-      <!-- Daily Sales -->
       <section id="daily-sales" class="page">
         <h2>Daily Sales</h2>
 
@@ -127,8 +120,18 @@
                 <p><strong>Customer:</strong> <?php echo htmlspecialchars($row["email"]); ?></p>
                 <p><strong>Quantity:</strong> <?php echo htmlspecialchars($row["quantity"]); ?> Liters</p>
                 <p><strong>Station:</strong> <?php echo htmlspecialchars($row["station"]); ?></p>
-                <p><strong>Date:</strong> <?php echo htmlspecialchars($row["tdate"]); ?></p>
+                <p><strong>Reserved For:</strong> <?php echo htmlspecialchars($row["tdate"] . " " . $row["ttime"]); ?></p>
+                <?php if ($row["created_at"] !== null): ?>
+                  <p><strong>Sold On:</strong> <?php echo htmlspecialchars($row["created_at"]); ?></p>
+                <?php endif; ?>
                 <p><strong>Amount:</strong> <?php echo number_format($row["amount"], 2); ?> BDT</p>
+                <p><strong>Payment Method:</strong> <?php echo htmlspecialchars($row["payment_method"] ?? "Cash"); ?></p>
+                <?php if (($row["payment_method"] ?? "Cash") === "Cash" && $row["cash_given"] !== null): ?>
+                  <p><strong>Cash Given:</strong> <?php echo number_format(floatval($row["cash_given"]), 2); ?> BDT</p>
+                  <p><strong>Change Given:</strong> <?php echo number_format(floatval($row["change_amount"] ?? 0), 2); ?> BDT</p>
+                <?php elseif (!empty($row["payment_number"])): ?>
+                  <p><strong>Paid From Number:</strong> <?php echo htmlspecialchars($row["payment_number"]); ?></p>
+                <?php endif; ?>
               </div>
             <?php endforeach; ?>
           <?php else: ?>
@@ -137,7 +140,6 @@
         </div>
       </section>
 
-      <!-- Update Prices -->
       <section id="update-prices" class="page">
         <h2>Update Fuel Prices</h2>
 
@@ -147,10 +149,9 @@
           <label for="priceFuelType">Fuel Type</label>
           <select id="priceFuelType" name="priceFuelType" required>
             <option value="">Select Fuel Type</option>
-            <option>Petrol</option>
-            <option>Octane</option>
-            <option>Diesel</option>
-            <option>CNG</option>
+            <?php foreach ($stockRows as $row): ?>
+              <option><?php echo htmlspecialchars($row["fueltype"]); ?></option>
+            <?php endforeach; ?>
           </select>
           <p style="color:red;"><?php echo htmlspecialchars($priceFuelTypeError); ?></p>
 
@@ -185,7 +186,6 @@
         </div>
       </section>
 
-      <!-- Inventory -->
       <section id="inventory" class="page">
         <h2>Fuel Purchases &amp; Inventory</h2>
 
@@ -195,10 +195,9 @@
           <label for="purchaseFuelType">Fuel Type</label>
           <select id="purchaseFuelType" name="purchaseFuelType" required>
             <option value="">Select Fuel Type</option>
-            <option>Petrol</option>
-            <option>Octane</option>
-            <option>Diesel</option>
-            <option>CNG</option>
+            <?php foreach ($stockRows as $row): ?>
+              <option><?php echo htmlspecialchars($row["fueltype"]); ?></option>
+            <?php endforeach; ?>
           </select>
           <p style="color:red;"><?php echo htmlspecialchars($purchaseFuelTypeError); ?></p>
 
@@ -247,7 +246,6 @@
         </div>
       </section>
 
-      <!-- Reports -->
       <section id="reports" class="page">
         <h2>Sales &amp; Stock Reports</h2>
 
@@ -269,6 +267,7 @@
               <div class="stock-card">
                 <h3><?php echo htmlspecialchars($row["fueltype"]); ?></h3>
                 <p>Available Stock: <?php echo htmlspecialchars($row["quantity"]); ?> Liters</p>
+                <p>Total Sold: <?php echo number_format($soldByFuel[$row["fueltype"]] ?? 0, 2); ?> Liters</p>
                 <p>Price Per Liter: <?php echo htmlspecialchars($row["price"]); ?> BDT</p>
                 <p>Stock Value: <?php echo number_format($itemValue, 2); ?> BDT</p>
               </div>
@@ -279,7 +278,30 @@
         </div>
       </section>
 
-      <!-- Settings -->
+      <section id="emergency" class="page">
+        <h2>Emergency Tickets</h2>
+
+        <div class="ticket-counter">
+          <h3>Total Emergency Tickets</h3>
+          <h1 id="emergencyCount"><?php echo count($emergencyRows); ?></h1>
+        </div>
+
+        <div id="emergencyList">
+          <?php if (count($emergencyRows) > 0): ?>
+            <?php foreach ($emergencyRows as $row): ?>
+              <div class="sales-card">
+                <h3><?php echo htmlspecialchars($row["emergencytype"]); ?></h3>
+                <p><strong>Customer:</strong> <?php echo htmlspecialchars($row["email"]); ?></p>
+                <p><strong>Location:</strong> <?php echo htmlspecialchars($row["elocation"]); ?></p>
+                <p><strong>Description:</strong> <?php echo htmlspecialchars($row["edescription"]); ?></p>
+              </div>
+            <?php endforeach; ?>
+          <?php else: ?>
+            <p class="empty-message">No emergency tickets yet.</p>
+          <?php endif; ?>
+        </div>
+      </section>
+
       <section id="settings" class="page">
         <h2>Settings</h2>
         <h3>Update Password</h3>
@@ -304,5 +326,6 @@
         </form>
       </section>
     </div>
+    <script src="public/js/station-manager-panel.js"></script>
   </body>
 </html>

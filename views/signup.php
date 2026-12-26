@@ -3,7 +3,7 @@
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sign Up - Vehicle Fuel Management System</title>
-    <link rel="stylesheet" href="../public/css/signup.css" />
+    <link rel="stylesheet" href="public/css/signup.css" />
   </head>
   <body>
     <div class="top-bar"></div>
@@ -88,7 +88,5 @@
         Already have an account? <a href="index.php?page=login">Login</a>
       </p>
     </div>
-
-    <script src="public/js/signup.js"></script>
   </body>
 </html>

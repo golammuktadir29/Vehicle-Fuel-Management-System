@@ -4,10 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pump Station Ticket System</title>
-  <script src="public/js/customer.js" defer></script>
   <link rel="stylesheet" href="public/css/customer.css" />
 </head>
-<body>
+<body data-active-page="<?php echo htmlspecialchars($activePage); ?>">
 
 <header>
   <h1>Pump Station Ticket System</h1>
@@ -28,7 +27,6 @@
 </div>
 
 <div class="main-content">
-  <!-- RESERVE FUEL -->
   <section id="reserve" class="page active-page">
     <h2>Reserve Fuel</h2>
 
@@ -37,11 +35,16 @@
 
       <label for="fuelType">Fuel Type</label>
       <select id="fuelType" name="fuelType" required>
-        <option value="">Select Fuel</option>
-        <option>Petrol</option>
-        <option>Octane</option>
-        <option>Diesel</option>
-        <option>CNG</option>
+        <option value="" data-price="0">Select Fuel</option>
+        <?php foreach ($fuelStockRows as $fuel): ?>
+          <option
+            value="<?php echo htmlspecialchars($fuel["fueltype"]); ?>"
+            data-price="<?php echo htmlspecialchars(number_format(floatval($fuel["price"]), 2, ".", "")); ?>"
+            <?php echo ($fueltype === $fuel["fueltype"]) ? "selected" : ""; ?>
+          >
+            <?php echo htmlspecialchars($fuel["fueltype"]) . " - " . number_format(floatval($fuel["price"]), 2) . " BDT / Liter"; ?>
+          </option>
+        <?php endforeach; ?>
       </select>
       <p style="color:red;"><?php echo htmlspecialchars($fueltypeError); ?></p>
 
@@ -52,6 +55,7 @@
         name="quantity"
         min="1"
         placeholder="Example: 20"
+        value="<?php echo htmlspecialchars($quantity); ?>"
         required
       />
       <p style="color:red;"><?php echo htmlspecialchars($quantityError); ?></p>
@@ -59,9 +63,9 @@
       <label for="pumpStation">Pump Station</label>
       <select id="pumpStation" name="pumpStation" required>
         <option value="">Select Fuel Pump</option>
-        <option>ABC Fuel Station</option>
-        <option>City Fuel Pump</option>
-        <option>Green Road Fuel Station</option>
+        <option <?php echo ($station === "ABC Fuel Station") ? "selected" : ""; ?>>ABC Fuel Station</option>
+        <option <?php echo ($station === "City Fuel Pump") ? "selected" : ""; ?>>City Fuel Pump</option>
+        <option <?php echo ($station === "Green Road Fuel Station") ? "selected" : ""; ?>>Green Road Fuel Station</option>
       </select>
       <p style="color:red;"><?php echo htmlspecialchars($stationError); ?></p>
 
@@ -70,6 +74,7 @@
         type="date"
         id="reservationDate"
         name="reservationDate"
+        value="<?php echo htmlspecialchars($date); ?>"
         required
       />
       <p style="color:red;"><?php echo htmlspecialchars($dateError); ?></p>
@@ -79,16 +84,60 @@
         type="time"
         id="timeSlot"
         name="timeSlot"
+        value="<?php echo htmlspecialchars($time); ?>"
         required
       />
       <p style="color:red;"><?php echo htmlspecialchars($timeError); ?></p>
 
+      <label for="paymentMethod">Payment Method</label>
+      <select id="paymentMethod" name="paymentMethod" required>
+        <option value="Cash" <?php echo ($paymentMethod === "Cash") ? "selected" : ""; ?>>Cash Payment</option>
+        <option value="bKash" <?php echo ($paymentMethod === "bKash") ? "selected" : ""; ?>>bKash (Online Payment)</option>
+        <option value="Nagad" <?php echo ($paymentMethod === "Nagad") ? "selected" : ""; ?>>Nagad (Online Payment)</option>
+      </select>
+      <p style="color:red;"><?php echo htmlspecialchars($paymentMethodError); ?></p>
+
+      <div id="cashPaymentSection">
+        <label for="cashGiven">Cash Given (BDT)</label>
+        <input
+          type="number"
+          id="cashGiven"
+          name="cashGiven"
+          step="0.01"
+          min="0"
+          placeholder="Enter amount given by customer"
+          value="<?php echo htmlspecialchars($cashGiven); ?>"
+        />
+        <p style="color:red;"><?php echo htmlspecialchars($cashGivenError); ?></p>
+
+        <label for="changeAmountDisplay">Change Given (BDT)</label>
+        <input
+          type="text"
+          id="changeAmountDisplay"
+          value="0.00"
+          readonly
+        />
+        <p id="cashStatusMessage" class="cash-status"></p>
+      </div>
+
+      <div id="mobilePaymentSection" style="display: none;">
+        <label id="paymentNumberLabel" for="paymentNumber">Payment Sent From Number</label>
+        <input
+          type="text"
+          id="paymentNumber"
+          name="paymentNumber"
+          placeholder="Example: 01712345678"
+          maxlength="11"
+          value="<?php echo htmlspecialchars($paymentNumber); ?>"
+        />
+        <p style="color:red;"><?php echo htmlspecialchars($paymentNumberError); ?></p>
+      </div>
+
       <button type="submit">Reserve Slot</button>
-      <p style="color:red;"><?php echo htmlspecialchars($ticketReservationmessage); ?></p>
+      <p id="reservationMessage"><?php echo htmlspecialchars($ticketReservationmessage); ?></p>
     </form>
   </section>
 
-  <!-- RESERVATION HISTORY -->
   <section id="history" class="page">
     <h2>Reservation History</h2>
 
@@ -98,6 +147,13 @@
           <div class="reservation-item">
             <p>Fuel Type: <?php echo htmlspecialchars($row["fueltype"]); ?></p>
             <p>Quantity: <?php echo htmlspecialchars($row["quantity"]); ?> Liters</p>
+            <p>Payment Method: <?php echo htmlspecialchars($row["payment_method"] ?? "Cash"); ?></p>
+            <?php if (($row["payment_method"] ?? "Cash") === "Cash" && $row["cash_given"] !== null): ?>
+              <p>Cash Given: <?php echo number_format(floatval($row["cash_given"]), 2); ?> BDT</p>
+              <p>Change Given: <?php echo number_format(floatval($row["change_amount"] ?? 0), 2); ?> BDT</p>
+            <?php elseif (!empty($row["payment_number"])): ?>
+              <p>Paid From Number: <?php echo htmlspecialchars($row["payment_number"]); ?></p>
+            <?php endif; ?>
             <p>Station: <?php echo htmlspecialchars($row["station"]); ?></p>
             <p>Date: <?php echo htmlspecialchars($row["tdate"]); ?></p>
             <p>Time: <?php echo htmlspecialchars($row["ttime"]); ?></p>
@@ -115,7 +171,6 @@
     </div>
   </section>
 
-  <!-- SETTINGS -->
   <section id="settings" class="page">
     <h2>Settings</h2>
     <h3>Update Password</h3>
@@ -140,7 +195,6 @@
     </form>
   </section>
 
-  <!-- COMPLAINT BOX -->
   <section id="complaints" class="page">
     <h2>Complain Box</h2>
 
@@ -173,7 +227,6 @@
     </form>
   </section>
 
-  <!-- EMERGENCY TICKET -->
   <section id="emergency" class="page">
     <h2>Emergency Ticket</h2>
 
@@ -239,5 +292,6 @@
   </section>
 </div>
 
+  <script src="public/js/customer-panel.js"></script>
 </body>
 </html>

@@ -1,38 +1,51 @@
 <?php
-require_once __DIR__ . "/../models/AccountModel.php";
+require_once __DIR__ . "/../models/ManagerModel.php";
 require_once __DIR__ . "/../models/FuelStockModel.php";
 require_once __DIR__ . "/../models/FuelPurchaseModel.php";
 require_once __DIR__ . "/../models/TicketModel.php";
+require_once __DIR__ . "/../models/EmergencyTicketModel.php";
 
 class StationManagerController
 {
-    private $accountModel;
+    private $managerModel;
     private $fuelStockModel;
     private $fuelPurchaseModel;
     private $ticketModel;
+    private $emergencyModel;
 
     public function __construct($conn)
     {
-        $this->accountModel = new AccountModel($conn);
+        $this->managerModel = new ManagerModel($conn);
         $this->fuelStockModel = new FuelStockModel($conn);
         $this->fuelPurchaseModel = new FuelPurchaseModel($conn);
         $this->ticketModel = new TicketModel($conn);
+        $this->emergencyModel = new EmergencyTicketModel($conn);
     }
 
     public function index()
     {
-        if (!isset($_SESSION["email"])) {
+        if (!isset($_SESSION["page"])) {
             header("Location: index.php?page=login");
+            exit;
+        }
+
+        if ($_SESSION["page"] !== "station-manager") {
+            header("Location: index.php?page=" . $_SESSION["page"]);
             exit;
         }
 
         $email = $_SESSION["email"];
 
-        setcookie("user_email", $email, time() + (86400 * 60), "/");
-        $cookieEmail = $_COOKIE["user_email"] ?? $email;
+        if (isset($_COOKIE["username"])) {
+            $cookieMessage = "Welcome " . $_COOKIE["username"];
+        } else {
+            $cookieMessage = "No cookie found.";
+        }
 
         $this->fuelStockModel->ensureTable();
+        $this->fuelStockModel->ensureDefaultFuelPrices();
         $this->fuelPurchaseModel->ensureTable();
+        $this->ticketModel->ensurePaymentColumns();
 
         $stockFuelType = "";
         $stockQuantity = "";
@@ -62,10 +75,13 @@ class StationManagerController
         $confirmPasswordError = "";
         $passwordMessage = "";
 
+        $activePage = "dashboard";
+
         if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $formType = $_POST["formType"] ?? "";
 
             if ($formType === "stock") {
+                $activePage = "fuel-stock";
                 $stockFuelType = trim($_POST["stockFuelType"] ?? "");
                 $stockQuantity = $_POST["stockQuantity"] ?? "";
 
@@ -86,6 +102,7 @@ class StationManagerController
                     $stockMessage = "Fill fields and try again";
                 }
             } elseif ($formType === "price") {
+                $activePage = "update-prices";
                 $priceFuelType = trim($_POST["priceFuelType"] ?? "");
                 $newPrice = $_POST["newPrice"] ?? "";
 
@@ -106,6 +123,7 @@ class StationManagerController
                     $priceMessage = "Fill fields and try again";
                 }
             } elseif ($formType === "purchase") {
+                $activePage = "inventory";
                 $purchaseFuelType = trim($_POST["purchaseFuelType"] ?? "");
                 $purchaseQuantity = $_POST["purchaseQuantity"] ?? "";
                 $purchaseCost = $_POST["purchaseCost"] ?? "";
@@ -135,6 +153,7 @@ class StationManagerController
                     $purchaseMessage = "Fill fields and try again";
                 }
             } elseif ($formType === "settings") {
+                $activePage = "settings";
                 $currentPassword = $_POST["currentPassword"] ?? "";
                 $newPassword = $_POST["newPassword"] ?? "";
                 $confirmPassword = $_POST["confirmPassword"] ?? "";
@@ -154,11 +173,14 @@ class StationManagerController
                 }
 
                 if ($currentPasswordError === "" && $newPasswordError === "" && $confirmPasswordError === "") {
-                    $user = $this->accountModel->findByEmail($email);
+                    $user = $this->managerModel->findByUsername($email);
+
                     if ($user) {
                         if (password_verify($currentPassword, $user["pass"])) {
                             $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
-                            if ($this->accountModel->updatePassword($email, $hashedPassword)) {
+                            $updated = $this->managerModel->updatePassword($email, $hashedPassword);
+
+                            if ($updated) {
                                 $passwordMessage = "Password Updated Successfully";
                             } else {
                                 $passwordMessage = "Internal Server Error";
@@ -175,7 +197,6 @@ class StationManagerController
             }
         }
 
-        // Stock & Price data
         $stockRows = $this->fuelStockModel->getAll();
         $priceByFuel = [];
         $totalStock = 0;
@@ -190,30 +211,35 @@ class StationManagerController
         }
         $fuelTypesCount = count($stockRows);
 
-        // Daily sales & revenue from tickets
-        $allTickets = $this->ticketModel->getAll("tdate DESC, id DESC");
+        $allTickets = $this->ticketModel->getAllByDate();
         $salesRows = [];
         $todayDate = date("Y-m-d");
         $dailySalesCount = 0;
         $dailyRevenue = 0;
         $totalRevenue = 0;
+        $soldByFuel = [];
 
         foreach ($allTickets as $row) {
             $qty = floatval($row["quantity"]);
+            $storedTotal = floatval($row["total_amount"] ?? 0);
             $unitPrice = $priceByFuel[$row["fueltype"]] ?? 0;
-            $saleAmount = $qty * $unitPrice;
+            $saleAmount = $storedTotal > 0 ? $storedTotal : ($qty * $unitPrice);
             $row["amount"] = $saleAmount;
             $salesRows[] = $row;
 
             $totalRevenue += $saleAmount;
-            if ($row["tdate"] === $todayDate) {
+            $soldByFuel[$row["fueltype"]] = ($soldByFuel[$row["fueltype"]] ?? 0) + $qty;
+
+            $saleDate = $row["created_at"] !== null ? substr($row["created_at"], 0, 10) : $row["tdate"];
+            if ($saleDate === $todayDate) {
                 $dailySalesCount++;
                 $dailyRevenue += $saleAmount;
             }
         }
 
-        // Purchase history
         $purchaseRows = $this->fuelPurchaseModel->getAll();
+
+        $emergencyRows = $this->emergencyModel->getAll();
 
         require __DIR__ . "/../views/station-manager.php";
     }

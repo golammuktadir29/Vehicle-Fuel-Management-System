@@ -1,19 +1,28 @@
 <?php
 require_once __DIR__ . "/../models/AccountModel.php";
+require_once __DIR__ . "/../models/ManagerModel.php";
 
 class AuthController
 {
     private $accountModel;
+    private $managerModel;
 
     public function __construct($conn)
     {
         $this->accountModel = new AccountModel($conn);
+        $this->managerModel = new ManagerModel($conn);
+        $this->accountModel->ensureDefaultAdmin();
+        $this->managerModel->ensureTable();
+        $this->managerModel->ensureDefaultManager();
     }
 
     public function login()
     {
-        $email = "";
-        $password = "";
+        if (isset($_SESSION["page"])) {
+            header("Location: index.php?page=" . $_SESSION["page"]);
+            exit;
+        }
+
         $error = "";
 
         if (isset($_SESSION["error"])) {
@@ -22,30 +31,57 @@ class AuthController
         }
 
         if ($_SERVER["REQUEST_METHOD"] === "POST") {
-            $email = trim($_POST["email"] ?? "");
-            $password = $_POST["password"] ?? "";
+            $email = "";
+            $password = "";
+
+            if (isset($_POST["email"])) {
+                $email = trim($_POST["email"]);
+            }
+            if (isset($_POST["password"])) {
+                $password = $_POST["password"];
+            }
 
             if (empty($email)) {
-                $_SESSION["error"] = "Enter Email";
+                $_SESSION["error"] = "Enter Email or Manager Username";
                 header("Location: index.php?page=login");
                 exit;
-            } elseif (empty($password)) {
+            }
+
+            if (empty($password)) {
                 $_SESSION["error"] = "Enter Password";
                 header("Location: index.php?page=login");
                 exit;
-            } else {
-                $user = $this->accountModel->findByEmail($email);
-
-                if ($user && password_verify($password, $user["pass"])) {
-                    $_SESSION["email"] = $user["email"];
-                    header("Location: index.php?page=customer");
-                    exit;
-                } else {
-                    $_SESSION["error"] = "Invalid Email or Password";
-                    header("Location: index.php?page=login");
-                    exit;
-                }
             }
+
+            $user = $this->accountModel->findByEmail($email);
+
+            if ($user && password_verify($password, $user["pass"])) {
+                $_SESSION["email"] = $user["email"];
+                setcookie("username", $user["email"], time() + (86400 * 7));
+
+                if ($user["email"] === "admin@vfms.com") {
+                    $_SESSION["page"] = "admin";
+                } else {
+                    $_SESSION["page"] = "customer";
+                }
+
+                header("Location: index.php?page=" . $_SESSION["page"]);
+                exit;
+            }
+
+            $manager = $this->managerModel->findByUsername($email);
+
+            if ($manager && password_verify($password, $manager["pass"])) {
+                $_SESSION["email"] = $manager["username"];
+                setcookie("username", $manager["username"], time() + (86400 * 7));
+                $_SESSION["page"] = "station-manager";
+                header("Location: index.php?page=station-manager");
+                exit;
+            }
+
+            $_SESSION["error"] = "Invalid Credentials";
+            header("Location: index.php?page=login");
+            exit;
         }
 
         require __DIR__ . "/../views/login.php";
@@ -72,13 +108,27 @@ class AuthController
         $confirmPasswordError = "";
 
         if ($_SERVER["REQUEST_METHOD"] === "POST") {
-            $fullName = trim($_POST["fullName"] ?? "");
-            $email = trim($_POST["email"] ?? "");
-            $phoneNumber = trim($_POST["phoneNumber"] ?? "");
-            $vehicleType = trim($_POST["vehicleType"] ?? "");
-            $vehicleRegistrationNumber = trim($_POST["vehicleRegistrationNumber"] ?? "");
-            $password = $_POST["password"] ?? "";
-            $confirmPassword = $_POST["confirmPassword"] ?? "";
+            if (isset($_POST["fullName"])) {
+                $fullName = trim($_POST["fullName"]);
+            }
+            if (isset($_POST["email"])) {
+                $email = trim($_POST["email"]);
+            }
+            if (isset($_POST["phoneNumber"])) {
+                $phoneNumber = trim($_POST["phoneNumber"]);
+            }
+            if (isset($_POST["vehicleType"])) {
+                $vehicleType = trim($_POST["vehicleType"]);
+            }
+            if (isset($_POST["vehicleRegistrationNumber"])) {
+                $vehicleRegistrationNumber = trim($_POST["vehicleRegistrationNumber"]);
+            }
+            if (isset($_POST["password"])) {
+                $password = $_POST["password"];
+            }
+            if (isset($_POST["confirmPassword"])) {
+                $confirmPassword = $_POST["confirmPassword"];
+            }
 
             if (empty($fullName)) {
                 $fullNameError = "Enter your Name";

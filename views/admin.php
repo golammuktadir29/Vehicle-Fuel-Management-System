@@ -2,10 +2,9 @@
 <html>
   <head>
     <title>Pump Station Admin Panel</title>
-    <script src="public/js/admin.js" defer></script>
     <link rel="stylesheet" href="public/css/admin.css" />
   </head>
-  <body>
+  <body data-active-page="<?php echo htmlspecialchars($activePage); ?>">
     <header>
       <h1>Pump Station Admin Panel</h1>
     </header>
@@ -25,11 +24,8 @@
     </div>
 
     <div class="main-content">
-      <!-- DASHBOARD -->
       <section id="dashboard">
         <h2>Dashboard</h2>
-
-        <p>Logged in as: <?php echo htmlspecialchars($cookieEmail); ?></p>
 
         <div class="ticket-counter">
           <h3>Total Users</h3>
@@ -42,7 +38,6 @@
         </div>
       </section>
 
-      <!-- ADD MANAGER -->
       <section id="add-manager" hidden>
         <h2>Add Manager</h2>
 
@@ -74,7 +69,6 @@
         </form>
       </section>
 
-      <!-- COMPLAINTS -->
       <section id="complaints" hidden>
         <h2>Customer Complaints</h2>
 
@@ -99,7 +93,6 @@
         </div>
       </section>
 
-      <!-- FUEL TYPES & PRICES -->
       <section id="fuel-types" hidden>
         <h2>Fuel Types &amp; Prices</h2>
 
@@ -130,7 +123,6 @@
         </div>
       </section>
 
-      <!-- TRANSACTION MONITOR -->
       <section id="transaction-monitor" hidden>
         <h2>Transaction Monitor</h2>
         <?php if (count($transactionsRows) > 0): ?>
@@ -139,6 +131,13 @@
               <p>Customer: <?php echo htmlspecialchars($row["email"]); ?></p>
               <p>Fuel Type: <?php echo htmlspecialchars($row["fueltype"]); ?></p>
               <p>Quantity: <?php echo htmlspecialchars($row["quantity"]); ?> Liters</p>
+              <p>Payment Method: <?php echo htmlspecialchars($row["payment_method"] ?? "Cash"); ?></p>
+              <?php if (($row["payment_method"] ?? "Cash") === "Cash" && $row["cash_given"] !== null): ?>
+                <p>Cash Given: <?php echo number_format(floatval($row["cash_given"]), 2); ?> BDT</p>
+                <p>Change Given: <?php echo number_format(floatval($row["change_amount"] ?? 0), 2); ?> BDT</p>
+              <?php elseif (!empty($row["payment_number"])): ?>
+                <p>Paid From Number: <?php echo htmlspecialchars($row["payment_number"]); ?></p>
+              <?php endif; ?>
               <p>Station: <?php echo htmlspecialchars($row["station"]); ?></p>
               <p>Date: <?php echo htmlspecialchars($row["tdate"]); ?></p>
               <p>Time: <?php echo htmlspecialchars($row["ttime"]); ?></p>
@@ -150,5 +149,6 @@
         <?php endif; ?>
       </section>
     </div>
+    <script src="public/js/admin-panel.js"></script>
   </body>
 </html>

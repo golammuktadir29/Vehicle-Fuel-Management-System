@@ -24,6 +24,18 @@ class EmergencyTicketModel
         return $ok;
     }
 
+    public function getAll()
+    {
+        $result = mysqli_query($this->conn, "SELECT * FROM emergency_ticket ORDER BY id DESC");
+        $rows = [];
+        if ($result) {
+            while ($row = mysqli_fetch_assoc($result)) {
+                $rows[] = $row;
+            }
+        }
+        return $rows;
+    }
+
     public function getByEmail($email)
     {
         $stmt = mysqli_prepare($this->conn, "SELECT * FROM emergency_ticket WHERE email = ? ORDER BY id DESC");

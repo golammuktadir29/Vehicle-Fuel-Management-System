@@ -17,10 +17,10 @@
         <form id="loginForm" method="POST" action="index.php?page=login">
           <label for="email">Email</label>
           <input
-            type="email"
+            type="text"
             id="email"
             name="email"
-            placeholder="Enter Your Email"
+            placeholder="Enter email"
             required
           />
 

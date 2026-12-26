@@ -8,6 +8,15 @@ class AccountModel
         $this->conn = $conn;
     }
 
+    public function ensureDefaultAdmin()
+    {
+        $adminEmail = "admin@vfms.com";
+        if (!$this->existsByEmail($adminEmail)) {
+            $hashedPassword = password_hash("admin123", PASSWORD_DEFAULT);
+            $this->create("Admin", $adminEmail, "00000000000", "N/A", "ADMIN", $hashedPassword);
+        }
+    }
+
     public function findByEmail($email)
     {
         $stmt = mysqli_prepare($this->conn, "SELECT * FROM account WHERE email = ? LIMIT 1");
@@ -19,7 +28,7 @@ class AccountModel
         $result = mysqli_stmt_get_result($stmt);
         $row = $result ? mysqli_fetch_assoc($result) : null;
         mysqli_stmt_close($stmt);
-        return $row ?: null;
+        return $row;
     }
 
     public function existsByEmail($email)

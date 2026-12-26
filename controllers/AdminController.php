@@ -19,23 +19,27 @@ class AdminController
         $this->managerModel = new ManagerModel($conn);
         $this->fuelStockModel = new FuelStockModel($conn);
         $this->ticketModel = new TicketModel($conn);
-        $this->complaintModel = new ComplaintModel($conn);
-    }
+        $this->complaintMode index.php?page=login");
+            exit;
+        }
 
-    public function index()
-    {
-        if (!isset($_SESSION["email"])) {
-            header("Location: index.php?page=login");
+        if ($_SESSION["page"] !== "admin") {
+            header("Location: index.php?page=" . $_SESSION["page"]);
             exit;
         }
 
         $email = $_SESSION["email"];
 
-        setcookie("user_email", $email, time() + (86400 * 60), "/");
-        $cookieEmail = $_COOKIE["user_email"] ?? $email;
+        if (isset($_COOKIE["username"])) {
+            $cookieMessage = "Welcome " . $_COOKIE["username"];
+        } else {
+            $cookieMessage = "No cookie found.";
+        }
 
         $this->managerModel->ensureTable();
         $this->fuelStockModel->ensureTable();
+        $this->fuelStockModel->ensureDefaultFuelPrices();
+        $this->ticketModel->ensurePaymentColumns();
 
         $managerUsername = "";
         $managerPassword = "";
@@ -49,10 +53,13 @@ class AdminController
         $fuelPriceError = "";
         $fuelTypeMessage = "";
 
+        $activePage = "dashboard";
+
         if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $formType = $_POST["formType"] ?? "";
 
             if ($formType === "addManager") {
+                $activePage = "add-manager";
                 $managerUsername = trim($_POST["managerUsername"] ?? "");
                 $managerPassword = $_POST["managerPassword"] ?? "";
 
@@ -80,6 +87,7 @@ class AdminController
                     $addManagerMessage = "Fill fields correctly and try again";
                 }
             } elseif ($formType === "fuelType") {
+                $activePage = "fuel-types";
                 $fuelName = trim($_POST["fuelName"] ?? "");
                 $fuelPrice = $_POST["fuelPrice"] ?? "";
 
@@ -106,7 +114,7 @@ class AdminController
         $managerCount = $this->managerModel->countAll();
         $totalUsersCount = $accountCount + $managerCount;
 
-        $transactionsRows = $this->ticketModel->getAll("id DESC");
+        $transactionsRows = $this->ticketModel->getAll();
         $totalTransactionsCount = count($transactionsRows);
 
         $complaintsRows = $this->complaintModel->getAll();
