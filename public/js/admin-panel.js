@@ -1,5 +1,3 @@
-/* Page Navigation */
-
 const dashboardButton = document.getElementById("dashboardButton");
 const addManagerButton = document.getElementById("addManagerButton");
 const fuelTypesButton = document.getElementById("fuelTypesButton");
@@ -7,13 +5,18 @@ const transactionMonitorButton = document.getElementById("transactionMonitorButt
 const complaintsButton = document.getElementById("complaintsButton");
 
 function showAdminSection(sectionId) {
+  const target = document.getElementById(sectionId);
+  if (!target) {
+    return;
+  }
+
   document.getElementById("dashboard").hidden = true;
   document.getElementById("add-manager").hidden = true;
   document.getElementById("complaints").hidden = true;
   document.getElementById("fuel-types").hidden = true;
   document.getElementById("transaction-monitor").hidden = true;
 
-  document.getElementById(sectionId).hidden = false;
+  target.hidden = false;
 }
 
 dashboardButton.onclick = function () {
@@ -35,3 +38,10 @@ fuelTypesButton.onclick = function () {
 transactionMonitorButton.onclick = function () {
   showAdminSection("transaction-monitor");
 };
+
+const activePage = document.body.dataset.activePage;
+if (activePage) {
+  showAdminSection(activePage);
+}
+
+window.history.replaceState(null, "", window.location.href);
