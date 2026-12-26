@@ -22,7 +22,6 @@ header h1 {
   margin-top: 14px;
 }
 
-/* sidebar */
 .sidebar {
   float: left;
   width: 228px;
@@ -66,7 +65,6 @@ header h1 {
   background: #8a3634;
 }
 
-/* main */
 .main-content {
   margin-left: 228px;
 }
@@ -154,7 +152,6 @@ button[type="button"]:hover {
   background: #5b422f;
 }
 
-/* stock cards */
 .stock-card,
 .purchase-card,
 .sales-card {
@@ -173,7 +170,6 @@ button[type="button"]:hover {
   margin-top: 0;
 }
 
-/* counter */
 .ticket-counter {
   width: 216px;
   padding: 11px;
@@ -191,7 +187,6 @@ button[type="button"]:hover {
   margin: 4px 0;
 }
 
-/* status messages */
 #stockMessage,
 #priceMessage,
 #purchaseMessage,

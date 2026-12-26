@@ -14,7 +14,6 @@ header h1 {
   font-size: 25px;
 }
 
-/* sidebar */
 .sidebar {
   float: left;
   width: 230px;
@@ -59,7 +58,6 @@ header h1 {
   text-decoration: none;
 }
 
-/* main */
 .main-content {
   margin-left: 230px;
 }
@@ -147,7 +145,6 @@ button[type="submit"]:hover {
   background: #8a3634;
 }
 
-/* history cards */
 .reservation-card,
 .emergency-ticket {
   margin: 14px 0;
@@ -164,7 +161,6 @@ button[type="submit"]:hover {
   margin-top: 0;
 }
 
-/* ticket counter */
 .ticket-counter {
   width: 216px;
   padding: 11px;
@@ -182,7 +178,6 @@ button[type="submit"]:hover {
   margin: 4px 0;
 }
 
-/* status messages */
 #reservationMessage,
 #passwordMessage,
 #complaintMessage,
@@ -193,4 +188,15 @@ button[type="submit"]:hover {
 
 .empty-message {
   color: #766b60;
+}
+
+.cash-status {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+input[readonly] {
+  background: #f0e5d6;
+  font-weight: 600;
 }

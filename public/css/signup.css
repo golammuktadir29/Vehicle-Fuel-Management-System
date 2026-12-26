@@ -1,5 +1,4 @@
 * {
-  /* box-sizing: border-box; */
   content-box: border-box;
   font-family:  sans-serif;
 }
@@ -14,17 +13,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  /* min-height: 100vh; */
 }
-
-/* .top-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 5px;
-  background-color: #4a3531;
-} */
 
 .container {
   background-color: #faf8f5;
